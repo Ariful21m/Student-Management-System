@@ -1,0 +1,88 @@
+@model AttendanceSheetViewModel
+@{
+    ViewData["Title"] = "Take attendance";
+    var statuses = new[] { (AttendanceStatus.Present, "success", "P"), (AttendanceStatus.Late, "warning", "L"), (AttendanceStatus.Absent, "danger", "A") };
+}
+<div class="page-head">
+    <div>
+        <h1>Take attendance</h1>
+        <p class="text-secondary mb-0">@Model.Date.ToString("dddd, dd MMMM yyyy")
+            @if (Model.AlreadyTaken)
+            {
+                <span class="badge text-bg-info ms-1">Already recorded: saving will update it</span>
+            }
+        </p>
+    </div>
+    <form method="get" class="d-flex gap-2 flex-wrap">
+        <input type="date" name="date" class="form-control" value="@Model.Date.ToString("yyyy-MM-dd")" max="@DateTime.Today.ToString("yyyy-MM-dd")" onchange="this.form.submit()" aria-label="Date" />
+        <select name="department" class="form-select" onchange="this.form.submit()" aria-label="Department">
+            <option value="">All departments</option>
+            @foreach (var d in Constants.Departments)
+            {
+                <option value="@d" selected="@(d == Model.Department)">@d</option>
+            }
+        </select>
+    </form>
+</div>
+
+<form asp-action="TakeAttendance" method="post">
+    <input type="hidden" name="Date" value="@Model.Date.ToString("yyyy-MM-dd")" />
+    <input type="hidden" name="Department" value="@Model.Department" />
+    <div class="panel">
+        <div class="panel-head">
+            <h2>@Model.Rows.Count students</h2>
+            <div class="d-flex gap-2 align-items-center">
+                <span class="small text-secondary" id="tally"></span>
+                <button type="button" class="btn btn-sm btn-outline-success" data-all="Present"><i class="bi bi-check2-all"></i> All present</button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-all="Absent">All absent</button>
+            </div>
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead><tr><th>Student</th><th class="text-end">Status</th></tr></thead>
+                <tbody>
+                @for (var i = 0; i < Model.Rows.Count; i++)
+                {
+                    var r = Model.Rows[i];
+                    <tr>
+                        <td>
+                            <input type="hidden" name="Rows[@i].StudentId" value="@r.StudentId" />
+                            <div class="fw-semibold">@r.StudentName</div>
+                            <div class="small text-secondary">@r.StudentCode · @r.Department</div>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group status-group" role="group" aria-label="Status for @r.StudentName">
+                                @foreach (var (st, tone, key) in statuses)
+                                {
+                                    var id = $"s{i}_{st}";
+                                    <input type="radio" class="btn-check" name="Rows[@i].Status" value="@st" id="@id" checked="@(r.Status == st)" autocomplete="off" />
+                                    <label class="btn btn-outline-@tone" for="@id">@st</label>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+        <div class="panel-foot">
+            <a asp-action="Index" class="btn btn-link text-secondary">Cancel</a>
+            <button class="btn btn-primary px-4"><i class="bi bi-save"></i> Save attendance</button>
+        </div>
+    </div>
+</form>
+@section Scripts {
+<script>
+    const radios = () => [...document.querySelectorAll('.status-group input[type=radio]')];
+    function tally() {
+        const c = { Present: 0, Late: 0, Absent: 0 };
+        radios().filter(r => r.checked).forEach(r => c[r.value]++);
+        document.getElementById('tally').textContent = `${c.Present} present · ${c.Late} late · ${c.Absent} absent`;
+    }
+    document.querySelectorAll('[data-all]').forEach(b => b.addEventListener('click', () => {
+        radios().filter(r => r.value === b.dataset.all).forEach(r => r.checked = true); tally();
+    }));
+    document.addEventListener('change', e => { if (e.target.matches('.status-group input')) tally(); });
+    tally();
+</script>
+}

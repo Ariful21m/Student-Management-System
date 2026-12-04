@@ -1,0 +1,8 @@
+# One-click deploy on Render (free web service) using the Dockerfile.
+services:
+  - type: web
+    name: studenthub-ariful
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true

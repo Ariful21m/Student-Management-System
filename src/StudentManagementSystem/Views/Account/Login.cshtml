@@ -1,0 +1,54 @@
+@model LoginViewModel
+@{
+    ViewData["Title"] = "Sign in";
+}
+<div class="login-card">
+    <section class="login-brand">
+        <i class="bi bi-mortarboard-fill display-4"></i>
+        <h1>StudentHub</h1>
+        <p>Student records, batch attendance and attendance reports for a university department, in one place.</p>
+        <ul class="list-unstyled small mt-4 mb-0 features">
+            <li><i class="bi bi-shield-lock"></i> Role-based access for admins and students</li>
+            <li><i class="bi bi-clipboard-check"></i> One-screen batch attendance with edit history</li>
+            <li><i class="bi bi-graph-up"></i> Attendance rates and at-risk alerts below 75%</li>
+        </ul>
+    </section>
+    <section class="login-form">
+        <h2 class="h3 fw-bold mb-1">Welcome back</h2>
+        <p class="text-secondary mb-4">Sign in with your email, or your username if you're an admin.</p>
+        @if (TempData["Message"] is string msg)
+        {
+            <div class="alert alert-info py-2">@msg</div>
+        }
+        <form asp-action="Login" method="post" novalidate>
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 mb-3 empty-hide"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div class="form-floating mb-3">
+                <input asp-for="Username" class="form-control" placeholder="name@uni.com" autocomplete="username" autofocus />
+                <label asp-for="Username"></label>
+                <span asp-validation-for="Username" class="text-danger small"></span>
+            </div>
+            <div class="form-floating mb-4">
+                <input asp-for="Password" class="form-control" placeholder="Password" autocomplete="current-password" />
+                <label asp-for="Password"></label>
+                <span asp-validation-for="Password" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg w-100">Sign in</button>
+        </form>
+        <div class="demo mt-4">
+            <div class="small text-secondary mb-2">Demo accounts (click to fill)</div>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-fill="admin|Admin@123">Admin · admin / Admin@123</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary" data-fill="rahim@uni.com|Student@123">Student · rahim@uni.com / Student@123</button>
+        </div>
+    </section>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.querySelectorAll('[data-fill]').forEach(b => b.addEventListener('click', () => {
+            const [u, p] = b.dataset.fill.split('|');
+            document.getElementById('Username').value = u;
+            document.getElementById('Password').value = p;
+        }));
+    </script>
+}

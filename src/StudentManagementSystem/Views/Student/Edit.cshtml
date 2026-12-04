@@ -1,0 +1,23 @@
+@model ProfileEditViewModel
+@{
+    ViewData["Title"] = "Contact details";
+}
+<div class="page-head"><div><a asp-action="Profile" class="small"><i class="bi bi-arrow-left"></i> My profile</a><h1>Contact details</h1>
+    <p class="text-secondary mb-0">Your name, department and semester are managed by the admin office.</p></div></div>
+<div class="panel form-panel">
+    <form asp-action="Edit" method="post" novalidate class="p-4">
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email (used to sign in)</label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="mb-4">
+            <label asp-for="Phone" class="form-label">Phone</label>
+            <input asp-for="Phone" class="form-control" />
+            <span asp-validation-for="Phone" class="text-danger small"></span>
+        </div>
+        <button class="btn btn-primary px-4">Save</button>
+        <a asp-action="Profile" class="btn btn-outline-secondary">Cancel</a>
+    </form>
+</div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

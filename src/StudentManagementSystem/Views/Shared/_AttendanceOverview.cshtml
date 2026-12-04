@@ -1,0 +1,58 @@
+@model StudentAttendanceViewModel
+@{
+    var s = Model.Student;
+    var sum = Model.Summary;
+    var rate = sum.Rate;
+    var tone = rate is null ? "muted" : rate < Constants.MinimumAttendancePercent ? "bad" : rate < 85 ? "warn" : "good";
+    var recent = Model.History.Take(20).Reverse().ToList();
+    // Consecutive attended classes needed to reach the minimum: (attended + x) / (total + x) >= m
+    var m = Constants.MinimumAttendancePercent / 100;
+    var needed = sum.AtRisk ? (int)Math.Ceiling((m * sum.Total - (sum.Present + sum.Late)) / (1 - m)) : 0;
+}
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="panel p-4 text-center h-100">
+            <span class="avatar xl mx-auto">@s.Initials</span>
+            <h2 class="h4 mt-3 mb-0">@s.Name</h2>
+            <p class="text-secondary">@s.Department · Semester @s.Semester</p>
+            <dl class="facts text-start">
+                <dt>Student ID</dt><dd>@s.StudentCode</dd>
+                <dt>Email</dt><dd>@s.Email</dd>
+                <dt>Phone</dt><dd>@(s.Phone ?? "Not added")</dd>
+            </dl>
+        </div>
+    </div>
+    <div class="col-lg-8">
+        <div class="panel p-4 h-100">
+            <div class="d-flex flex-wrap align-items-center gap-4">
+                <div class="ring @tone" style="--p:@((rate ?? 0).ToString("0.#", System.Globalization.CultureInfo.InvariantCulture))">
+                    <b>@(rate is null ? "—" : $"{rate:0.#}%")</b><span>attendance</span>
+                </div>
+                <div class="flex-grow-1">
+                    <div class="counts">
+                        <div><b class="good">@sum.Present</b><span>Present</span></div>
+                        <div><b class="warn">@sum.Late</b><span>Late</span></div>
+                        <div><b class="bad">@sum.Absent</b><span>Absent</span></div>
+                        <div><b>@sum.Total</b><span>Class days</span></div>
+                    </div>
+                    @if (sum.AtRisk)
+                    {
+                        <div class="alert alert-danger py-2 mt-3 mb-0 small"><i class="bi bi-exclamation-triangle"></i>
+                            Below the @Constants.MinimumAttendancePercent% minimum. Attend the next @needed classes in a row to get back above it.</div>
+                    }
+                </div>
+            </div>
+            @if (recent.Count > 0)
+            {
+                <h3 class="h6 mt-4">Last @recent.Count class days</h3>
+                <div class="strip" aria-label="Recent attendance">
+                    @foreach (var r in recent)
+                    {
+                        <span class="@r.Status.ToString().ToLowerInvariant()" title="@r.Date.ToString("ddd dd MMM"): @r.Status"></span>
+                    }
+                </div>
+                <div class="small text-secondary mt-1 d-flex justify-content-between"><span>@recent.First().Date.ToString("dd MMM")</span><span>@recent.Last().Date.ToString("dd MMM")</span></div>
+            }
+        </div>
+    </div>
+</div>

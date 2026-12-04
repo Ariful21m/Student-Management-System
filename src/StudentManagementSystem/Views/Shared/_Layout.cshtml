@@ -1,0 +1,75 @@
+﻿@{
+    var isAdmin = User.IsInRole(Constants.AdminRole);
+    var isStudent = User.IsInRole(Constants.StudentRole);
+    var signedIn = isAdmin || isStudent;
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var action = ViewContext.RouteData.Values["action"]?.ToString();
+    string Active(string c, string a) => controller == c && action == a ? "active" : "";
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Student Management System</title>
+    <meta name="description" content="ASP.NET Core MVC student management system: role-based login, student records and batch attendance with reports." />
+    <link rel="stylesheet" href="~/lib/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="@(signedIn ? "app" : "auth")">
+@if (signedIn)
+{
+    <aside class="sidebar" id="sidebar">
+        <a class="brand" asp-controller="Home" asp-action="Index"><i class="bi bi-mortarboard-fill"></i> <span>StudentHub</span></a>
+        <nav class="nav flex-column">
+            @if (isAdmin)
+            {
+                <span class="nav-label">Administration</span>
+                <a class="nav-link @Active("Admin","Index")" asp-controller="Admin" asp-action="Index"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+                <a class="nav-link @Active("Admin","Create")" asp-controller="Admin" asp-action="Create"><i class="bi bi-person-plus"></i> Add student</a>
+                <a class="nav-link @Active("Admin","TakeAttendance")" asp-controller="Admin" asp-action="TakeAttendance"><i class="bi bi-clipboard-check"></i> Take attendance</a>
+                <a class="nav-link" asp-controller="Admin" asp-action="ExportAttendance"><i class="bi bi-download"></i> Export CSV</a>
+            }
+            else
+            {
+                <span class="nav-label">My account</span>
+                <a class="nav-link @Active("Student","Profile")" asp-controller="Student" asp-action="Profile"><i class="bi bi-person-badge"></i> My profile</a>
+                <a class="nav-link @Active("Student","Edit")" asp-controller="Student" asp-action="Edit"><i class="bi bi-pencil-square"></i> Contact details</a>
+                <a class="nav-link @Active("Student","ChangePassword")" asp-controller="Student" asp-action="ChangePassword"><i class="bi bi-key"></i> Change password</a>
+            }
+        </nav>
+        <div class="sidebar-foot">
+            <div class="who"><i class="bi bi-person-circle"></i> @User.Identity!.Name<small>@(isAdmin ? "Administrator" : "Student")</small></div>
+            <form asp-controller="Account" asp-action="Logout" method="post">
+                <button class="btn btn-sm btn-outline-light w-100"><i class="bi bi-box-arrow-right"></i> Sign out</button>
+            </form>
+        </div>
+    </aside>
+    <div class="topbar d-lg-none">
+        <button class="btn btn-sm btn-light" type="button" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Menu"><i class="bi bi-list"></i></button>
+        <span class="fw-semibold">StudentHub</span>
+    </div>
+    <main class="content">
+        @if (TempData["Message"] is string msg)
+        {
+            <div class="alert alert-success alert-dismissible fade show" role="alert"><i class="bi bi-check-circle me-1"></i> @msg
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+        }
+        @if (TempData["Error"] is string err)
+        {
+            <div class="alert alert-danger alert-dismissible fade show" role="alert">@err
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+        }
+        @RenderBody()
+    </main>
+}
+else
+{
+    <main class="auth-main">@RenderBody()</main>
+}
+<script src="~/lib/bootstrap/bootstrap.bundle.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

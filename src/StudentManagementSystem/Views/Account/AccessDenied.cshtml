@@ -1,0 +1,11 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+<div class="login-card narrow">
+    <section class="login-form text-center">
+        <i class="bi bi-shield-lock display-4 text-danger"></i>
+        <h1 class="h3 mt-3">You don't have access to this page</h1>
+        <p class="text-secondary">This area is for a different role. Go back to your own dashboard.</p>
+        <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Go to my dashboard</a>
+    </section>
+</div>
